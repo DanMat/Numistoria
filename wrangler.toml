@@ -1,4 +1,5 @@
 name = "numistoria"
+main = "worker/index.ts"
 compatibility_date = "2026-09-01"
 
 workers_dev = true
@@ -6,3 +7,4 @@ routes = [{ pattern = "numistoria.danmat.dev", custom_domain = true }]
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"

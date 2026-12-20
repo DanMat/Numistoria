@@ -23,6 +23,21 @@ in as the collection grows.
 
 Prices, sellers, and provenance never reach the public bundle — only the story.
 
+## Collection API (for bots)
+
+A small Worker (`worker/index.ts`) serves the collection as JSON with CORS, in
+front of the static site:
+
+```
+GET /api/collection.json               # full bundle { generatedAt, stats, worlds[] }
+GET /api/collection.json?status=owned  # only owned coins (or ?status=wishlist)
+GET /api/collection.json?flat=1        # flat array of coins, each tagged with its world
+```
+
+`/api/collection` is an alias. Same data as the site, cross-origin friendly
+(`access-control-allow-origin: *`, cached 5 min). The raw bundle is also at
+`/collection.json`, but without the CORS header.
+
 ```bash
 npm install
 npm run dev      # pulls the latest bundle, then serves locally
