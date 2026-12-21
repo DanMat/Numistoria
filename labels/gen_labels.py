@@ -85,29 +85,38 @@ def crop_marks(c, x, y, w, h):
         c.line(cx, cy - t, cx, cy - 1) if cy > y else c.line(cx, cy + 1, cx, cy + t)
 
 
-def draw_label(c, x, y, code, name):
-    # plate
+def draw_label(c, x, y, code, name, mx=5, my=5, border_inset=0, fill_rect=False):
+    """Draw one label in the LWxLH box at (x,y).
+
+    mx / my = horizontal / vertical margins for the content (keep my small so the
+    QR stays tall enough to scan). border_inset pulls the gold border in from the
+    edge. fill_rect first floods the whole box with ivory so, after a print
+    service trims into the edge, there is no white gap — only the border/content
+    margins protect the important bits."""
+    if fill_rect:
+        c.setFillColor(IVORY)
+        c.rect(x, y, LW, LH, stroke=0, fill=1)
+    bi = border_inset
     c.setFillColor(IVORY)
     c.setStrokeColor(GOLD)
     c.setLineWidth(0.8)
-    c.roundRect(x, y, LW, LH, 3, stroke=1, fill=1)
-    pad = 5
+    c.roundRect(x + bi, y + bi, LW - 2 * bi, LH - 2 * bi, 3, stroke=1, fill=1)
 
-    # QR from the short link
+    # QR from the short link (uses the full height minus a small vertical margin)
     qr = segno.make(QR_BASE + code, error="m")
-    box = LH - 2 * pad
-    draw_qr(c, qr.matrix, x + pad, y + pad, box)
-    qx = x + pad + box + 7
+    box = LH - 2 * my
+    draw_qr(c, qr.matrix, x + mx, y + my, box)
+    qx = x + mx + box + 7
 
     # hall number (gold, right side)
     c.setFillColor(GOLD)
     c.setFont("Georgia-Bold", 15)
     num_w = c.stringWidth(code, "Georgia-Bold", 15)
-    nx = x + LW - pad - num_w
+    nx = x + LW - mx - num_w
     c.drawString(nx, y + LH / 2 - 5.2, code)
     c.setFont("Georgia", 4.3)
     c.setFillColor(GOLD_SOFT)
-    c.drawRightString(x + LW - pad, y + LH - pad - 3, "HALL")
+    c.drawRightString(x + LW - mx, y + LH - my - 3, "HALL")
 
     # name + url, between QR and number
     text_w = nx - qx - 8
@@ -121,7 +130,7 @@ def draw_label(c, x, y, code, name):
         c.drawString(qx, y + LH * 0.60 - fs * 1.05, lines[1])
     c.setFillColor(FAINT)
     c.setFont("Georgia", 4.6)
-    c.drawString(qx, y + pad - 1, (SHOW_BASE + code).upper())
+    c.drawString(qx, y + my - 1, (SHOW_BASE + code).upper())
 
 
 def singles():
@@ -129,17 +138,14 @@ def singles():
     print service's per-label editor (e.g. Avery WePrint 'edit individual labels')."""
     outdir = ROOT / "labels" / "single"
     outdir.mkdir(exist_ok=True)
-    # No bleed: Avery's uploader scales the file to fit inside the die, so a
-    # bleed-padded page leaves a gap. Size the art to the exact label instead.
-    bleed = 0
-    pw, ph = LW + 2 * bleed, LH + 2 * bleed
+    # Page is the exact label size (so Avery's uploader fills the die, no gap).
+    # Ivory floods to the edge; the border and content carry generous margins so a
+    # trim into the edge only eats ivory. my stays small to keep the QR scannable.
     for code, name in worlds():
-        c = canvas.Canvas(str(outdir / f"{code}.pdf"), pagesize=(pw, ph))
-        c.setFillColor(IVORY)           # ivory fills into the bleed so a trim never leaves white
-        c.rect(0, 0, pw, ph, stroke=0, fill=1)
-        draw_label(c, bleed, bleed, code, name)  # border lands on the trim line
+        c = canvas.Canvas(str(outdir / f"{code}.pdf"), pagesize=(LW, LH))
+        draw_label(c, 0, 0, code, name, mx=11, my=5, border_inset=5, fill_rect=True)
         c.save()
-    print(f"wrote {len(worlds())} per-label PDFs (2mm bleed) to {outdir}")
+    print(f"wrote {len(worlds())} per-label PDFs (exact size, safe margins) to {outdir}")
 
 
 def combined():
