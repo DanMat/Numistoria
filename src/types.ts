@@ -16,6 +16,7 @@ export type DeepDive = {
 export type Coin = {
   id: string;
   order: number;
+  seq?: number; // chronological slot within the world (1..N) = the physical case position
   status: "owned" | "wishlist";
   name: string;
   authority?: string;

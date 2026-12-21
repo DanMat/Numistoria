@@ -272,3 +272,21 @@ a { color: var(--gold-2); text-decoration: none; }
   .arc-link { max-width: none; }
   .arc-link.arc-next { text-align: left; }
 }
+
+/* Chronological case-slot number (physical order mirror) */
+.slot {
+  position: absolute; top: -7px; left: -7px; z-index: 3;
+  min-width: 1.55em; height: 1.55em; padding: 0 0.28em;
+  display: grid; place-items: center; box-sizing: border-box;
+  font-family: var(--display); font-weight: 700; font-size: 1rem; line-height: 1;
+  color: var(--gold-2); background: var(--bg-2);
+  border: 1px solid var(--gold); border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.slot.sm { top: -6px; left: -6px; font-size: 0.74rem; min-width: 1.5em; height: 1.5em; }
+.wishcard { position: relative; }
+.slot-pill {
+  display: inline-block; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
+  font-weight: 700; padding: 0.16rem 0.55rem; border-radius: 999px; margin-right: 0.5rem;
+  background: rgba(201,162,39,0.14); color: var(--gold-2); border: 1px solid var(--gold-deep);
+}

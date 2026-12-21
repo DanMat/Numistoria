@@ -120,8 +120,9 @@ function WorldPage({ bundle, world }: { bundle: Bundle; world: World }) {
   const idx = bundle.worlds.findIndex((w) => w.id === world.id);
   const prev = bundle.worlds[idx - 1];
   const next = bundle.worlds[idx + 1];
-  const owned = world.coins.filter((c) => c.status === "owned");
-  const wish = world.coins.filter((c) => c.status === "wishlist");
+  const bySeq = (a: Coin, b: Coin) => (a.seq ?? a.order) - (b.seq ?? b.order);
+  const owned = world.coins.filter((c) => c.status === "owned").sort(bySeq);
+  const wish = world.coins.filter((c) => c.status === "wishlist").sort(bySeq);
   return (
     <div className="page fade">
       <div className="topbar">
@@ -218,6 +219,7 @@ function WishCard({ coin, worldId }: { coin: Coin; worldId: string }) {
   const meta = [coin.authority, coin.date, coin.denomination, coin.metal].filter(Boolean).join(" · ");
   return (
     <a className={`wishcard ${coin.ambitious ? "whale" : ""}`} href={`#/${worldId}/${coin.id}`}>
+      {coin.seq ? <span className="slot sm" title="Case slot">{coin.seq}</span> : null}
       <Medallion coin={coin} small />
       <div className="wishcard-body">
         <h4>{coin.name}{coin.ambitious ? <span className="whale-badge">★ white whale</span> : null}</h4>
@@ -256,6 +258,7 @@ function CoinEntry({ coin, worldId }: { coin: Coin; worldId: string }) {
   return (
     <a className={`coin ${wishlist ? "wish" : ""}`} href={`#/${worldId}/${coin.id}`}>
       <div className="coin-figure">
+        {coin.seq ? <span className="slot" title="Case slot">{coin.seq}</span> : null}
         <Medallion coin={coin} />
         {wishlist ? <span className="ribbon">Still hunting</span> : null}
       </div>
@@ -276,7 +279,7 @@ function CoinEntry({ coin, worldId }: { coin: Coin; worldId: string }) {
 function CoinPage({ bundle, world, coin }: { bundle: Bundle; world: World; coin: Coin }) {
   const wishlist = coin.status === "wishlist";
   const chapter = bundle.worlds.findIndex((w) => w.id === world.id) + 1;
-  const ordered = [...world.coins].sort((a, b) => a.order - b.order);
+  const ordered = [...world.coins].sort((a, b) => (a.seq ?? a.order) - (b.seq ?? b.order));
   const pos = ordered.findIndex((c) => c.id === coin.id);
   const prev = ordered[pos - 1];
   const next = ordered[pos + 1];
@@ -305,6 +308,7 @@ function CoinPage({ bundle, world, coin }: { bundle: Bundle; world: World; coin:
         <div className="coinhero-scrim">
           <p className="eyebrow">
             <span className={`status-pill ${wishlist ? "sought" : "held"}`}>{wishlist ? "Still hunting" : "In the collection"}</span>
+            {coin.seq ? <span className="slot-pill">Slot {coin.seq} of {world.coins.length}</span> : null}
             {coin.ambitious ? <span className="whale-badge">★ white whale</span> : null}
           </p>
           <h1 id="coin-t">{coin.name}</h1>
@@ -408,7 +412,7 @@ function CoinPage({ bundle, world, coin }: { bundle: Bundle; world: World; coin:
                 </li>
               ))}
             </ul>
-            <p className="draft-note">Links point to reputable databases, museum collections and primary texts. Specific catalogue numbers and attributions are verified before they’re shown.</p>
+            <p className="draft-note">Every link is chosen from a hand-vetted list of reputable databases, museum collections and primary texts, so the citations are real. The wording around them is written by Claude and has not yet been checked against the source by a human.</p>
           </section>
         ) : null}
       </article>
@@ -437,6 +441,7 @@ function Footer({ bundle }: { bundle: Bundle }) {
         from historical prompts; coin photography is being added piece by piece, with placeholders
         until each is in hand.
       </p>
+      <p className="fine">The writing here is AI-generated and has not been reviewed by a human yet, so read it as a hobbyist telling the story rather than an authoritative reference.</p>
       <p className="fine">Last updated {d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}.</p>
     </footer>
   );

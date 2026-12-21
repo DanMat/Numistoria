@@ -6,9 +6,9 @@
   "description": "Numistoria — a coin collection, told as a story.",
   "scripts": {
     "fetch-data": "node scripts/fetch-data.mjs",
-    "predev": "node scripts/fetch-data.mjs",
+    "predev": "node scripts/fetch-data.mjs && node scripts/add-seq.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/fetch-data.mjs",
+    "prebuild": "node scripts/fetch-data.mjs && node scripts/add-seq.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy"
