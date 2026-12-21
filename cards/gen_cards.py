@@ -41,7 +41,7 @@ QR_BASE   = "https://numistoria.danmat.dev/c/"   # scanned
 SHOW_BASE = "numistoria.danmat.dev/c/"           # (not printed; QR only)
 
 ROUND_D = 44 * mm      # round card diameter (fills the ~46 mm MAGIC recess; reads through the clear cap)
-SQUARE_S = 45 * mm     # square card side (fits the ~48 mm QUADRUM compartment)
+SQUARE_S = 48 * mm     # square card side (fills the 50x50 mm QUADRUM compartment)
 BLEED = 1.5 * mm
 
 # ---------- helpers ----------
@@ -167,10 +167,10 @@ def gen_singles(cards):
             draw_square(c, BLEED, BLEED, SQUARE_S, coin, num, bleed=BLEED)
         c.save()
 
-def gen_sheets(cards, shape, trim, is_round, prefix):
+def gen_sheets(cards, shape, trim, is_round, prefix, margin=11 * mm, gap=4 * mm):
     out = os.path.join(HERE, "sheets"); os.makedirs(out, exist_ok=True)
     PW, PH = letter
-    margin = 11 * mm; gap = 4 * mm; pitch = trim + gap
+    pitch = trim + gap
     cols = int((PW - 2 * margin + gap) // pitch)
     rows = int((PH - 2 * margin + gap) // pitch)
     per = cols * rows
@@ -203,7 +203,7 @@ def gen_preview(cards):
     c = canvas.Canvas(fn, pagesize=(297 * mm, 210 * mm))
     c.setFillColor(black); c.rect(0, 0, 297 * mm, 210 * mm, stroke=0, fill=1)
     c.setFillColor(white); c.setFont("GeoB", 13)
-    c.drawString(15 * mm, 195 * mm, "Numistoria coin cards \u2014 actual size (round 44 mm \u00b7 square 45 mm)")
+    c.drawString(15 * mm, 195 * mm, "Numistoria coin cards \u2014 actual size (round 44 mm \u00b7 square 48 mm)")
     rounds = [e for e in cards if e["shape"] == "round"][:4]
     squares = [e for e in cards if e["shape"] == "square"][:3]
     x = 40 * mm
@@ -220,10 +220,10 @@ if __name__ == "__main__":
     cards = load()
     gen_singles(cards)
     rs = gen_sheets(cards, "round", ROUND_D, True, "round")
-    ss = gen_sheets(cards, "square", SQUARE_S, False, "square")
+    ss = gen_sheets(cards, "square", SQUARE_S, False, "square", margin=8 * mm, gap=2 * mm)
     owned = [e for e in cards if e["coin"].get("status") == "owned"]
     ors = gen_sheets(owned, "round", ROUND_D, True, "owned-round")
-    oss = gen_sheets(owned, "square", SQUARE_S, False, "owned-square")
+    oss = gen_sheets(owned, "square", SQUARE_S, False, "owned-square", margin=8 * mm, gap=2 * mm)
     gen_preview(cards)
     print(f"cards: {len(cards)} ({sum(1 for e in cards if e['shape']=='round')} round, "
           f"{sum(1 for e in cards if e['shape']=='square')} square)")
