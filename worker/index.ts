@@ -20,9 +20,47 @@ const CORS: Record<string, string> = {
   "access-control-allow-headers": "content-type",
 };
 
+// Short links for physical labels (QR codes): /w/01 .. /w/20 -> the world's page.
+// Numbered by the collection's narrative order and FROZEN here, so a printed label
+// keeps working even if the site's hash routing changes later. Kept separate from
+// the live `order` field on purpose: reordering the site must not reassign a label.
+const WORLD_BY_CODE: Record<string, string> = {
+  "01": "coins-of-the-prophets",
+  "02": "greek-city-states",
+  "03": "alexander-the-hellenistic-age",
+  "04": "the-celtic-world",
+  "05": "the-silk-road-kingdoms",
+  "06": "south-india-the-dravidian-dynasties",
+  "07": "bible-coins",
+  "08": "roman-world-of-the-bible",
+  "09": "christian-roman-empire",
+  "10": "the-kingdom-of-aksum",
+  "11": "byzantium",
+  "12": "the-viking-age-the-north",
+  "13": "the-crusaders",
+  "14": "the-renaissance",
+  "15": "pieces-of-eight",
+  "16": "british-empire",
+  "17": "france",
+  "18": "european-coins",
+  "19": "historical-curiosities",
+  "20": "fallen-empires",
+};
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    // Short label links: /w/01 (or /w/1, or /w/<slug>) -> /#/<slug>. 302 so the
+    // target can change later without a hard browser cache pinning old labels.
+    if (url.pathname.startsWith("/w/")) {
+      const raw = url.pathname.slice(3).replace(/\/+$/, "");
+      const code = /^\d+$/.test(raw) ? raw.padStart(2, "0") : raw;
+      const slug =
+        WORLD_BY_CODE[code] ??
+        (Object.values(WORLD_BY_CODE).includes(raw) ? raw : undefined);
+      return Response.redirect(slug ? `${url.origin}/#/${slug}` : `${url.origin}/`, 302);
+    }
 
     if (url.pathname === "/api/collection.json" || url.pathname === "/api/collection") {
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
