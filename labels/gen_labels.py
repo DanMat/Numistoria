@@ -129,7 +129,9 @@ def singles():
     print service's per-label editor (e.g. Avery WePrint 'edit individual labels')."""
     outdir = ROOT / "labels" / "single"
     outdir.mkdir(exist_ok=True)
-    bleed = 2 * mm
+    # No bleed: Avery's uploader scales the file to fit inside the die, so a
+    # bleed-padded page leaves a gap. Size the art to the exact label instead.
+    bleed = 0
     pw, ph = LW + 2 * bleed, LH + 2 * bleed
     for code, name in worlds():
         c = canvas.Canvas(str(outdir / f"{code}.pdf"), pagesize=(pw, ph))
