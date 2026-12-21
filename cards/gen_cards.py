@@ -40,8 +40,8 @@ CUT   = Color(0.72, 0.72, 0.72)
 QR_BASE   = "https://numistoria.danmat.dev/c/"   # scanned
 SHOW_BASE = "numistoria.danmat.dev/c/"           # (not printed; QR only)
 
-ROUND_D = 40 * mm      # round card diameter
-SQUARE_S = 45 * mm     # square card side
+ROUND_D = 44 * mm      # round card diameter (fills the ~46 mm MAGIC recess; reads through the clear cap)
+SQUARE_S = 45 * mm     # square card side (fits the ~48 mm QUADRUM compartment)
 BLEED = 1.5 * mm
 
 # ---------- helpers ----------
@@ -203,7 +203,7 @@ def gen_preview(cards):
     c = canvas.Canvas(fn, pagesize=(297 * mm, 210 * mm))
     c.setFillColor(black); c.rect(0, 0, 297 * mm, 210 * mm, stroke=0, fill=1)
     c.setFillColor(white); c.setFont("GeoB", 13)
-    c.drawString(15 * mm, 195 * mm, "Numistoria coin cards \u2014 actual size (round 40 mm \u00b7 square 45 mm)")
+    c.drawString(15 * mm, 195 * mm, "Numistoria coin cards \u2014 actual size (round 44 mm \u00b7 square 45 mm)")
     rounds = [e for e in cards if e["shape"] == "round"][:4]
     squares = [e for e in cards if e["shape"] == "square"][:3]
     x = 40 * mm
