@@ -34,7 +34,7 @@ INK = HexColor(0x362B1A)
 FAINT = HexColor(0x9A8A64)
 
 LW, LH = 3.0 * inch, 0.5 * inch          # label size
-COPIES = 2                                # labels per world
+COPIES = 1                                # labels per world (one per hall)
 QR_BASE = "https://numistoria.danmat.dev/w/"   # encoded in the QR (scheme = opens as a link on any phone)
 SHOW_BASE = "numistoria.danmat.dev/w/"         # printed under the name (kept short + clean)
 
@@ -138,6 +138,22 @@ def singles():
         draw_label(c, bleed, bleed, code, name)  # border lands on the trim line
         c.save()
     print(f"wrote {len(worlds())} per-label PDFs (2mm bleed) to {outdir}")
+
+
+def combined():
+    """One multi-page PDF, one label per page (halls 01..20). For a print service
+    that maps each uploaded PDF page to a label slot (e.g. Avery WePrint 'Upload a
+    Complete Design'): page N becomes label N, aligned to their die automatically."""
+    bleed = 2 * mm
+    pw, ph = LW + 2 * bleed, LH + 2 * bleed
+    c = canvas.Canvas(str(ROOT / "labels" / "numistoria-labels-combined.pdf"), pagesize=(pw, ph))
+    for code, name in worlds():
+        c.setFillColor(IVORY)
+        c.rect(0, 0, pw, ph, stroke=0, fill=1)
+        draw_label(c, bleed, bleed, code, name)
+        c.showPage()
+    c.save()
+    print("wrote labels/numistoria-labels-combined.pdf (20 pages, one hall per page)")
 
 
 def main():
