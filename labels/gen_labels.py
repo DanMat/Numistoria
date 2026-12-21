@@ -16,7 +16,7 @@ from pathlib import Path
 import segno
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import letter
-from reportlab.lib.units import inch
+from reportlab.lib.units import inch, mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
@@ -124,6 +124,22 @@ def draw_label(c, x, y, code, name):
     c.drawString(qx, y + pad - 1, (SHOW_BASE + code).upper())
 
 
+def singles():
+    """One PDF per hall, sized to the label plus a 2mm bleed, for uploading into a
+    print service's per-label editor (e.g. Avery WePrint 'edit individual labels')."""
+    outdir = ROOT / "labels" / "single"
+    outdir.mkdir(exist_ok=True)
+    bleed = 2 * mm
+    pw, ph = LW + 2 * bleed, LH + 2 * bleed
+    for code, name in worlds():
+        c = canvas.Canvas(str(outdir / f"{code}.pdf"), pagesize=(pw, ph))
+        c.setFillColor(IVORY)           # ivory fills into the bleed so a trim never leaves white
+        c.rect(0, 0, pw, ph, stroke=0, fill=1)
+        draw_label(c, bleed, bleed, code, name)  # border lands on the trim line
+        c.save()
+    print(f"wrote {len(worlds())} per-label PDFs (2mm bleed) to {outdir}")
+
+
 def main():
     out = ROOT / "labels" / "numistoria-world-labels.pdf"
     c = canvas.Canvas(str(out), pagesize=letter)
@@ -164,3 +180,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    singles()

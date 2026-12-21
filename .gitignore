@@ -5,3 +5,4 @@ dist/
 .DS_Store
 # Data bundle is pulled from R2 at build time
 public/collection.json
+labels/*.zip
