@@ -143,7 +143,7 @@ def singles():
     # trim into the edge only eats ivory. my stays small to keep the QR scannable.
     for code, name in worlds():
         c = canvas.Canvas(str(outdir / f"{code}.pdf"), pagesize=(LW, LH))
-        draw_label(c, 0, 0, code, name, mx=11, my=5, border_inset=5, fill_rect=True)
+        draw_label(c, 0, 0, code, name, mx=11, my=5, border_inset=0, fill_rect=True)
         c.save()
     print(f"wrote {len(worlds())} per-label PDFs (exact size, safe margins) to {outdir}")
 
