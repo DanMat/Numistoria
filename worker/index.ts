@@ -47,6 +47,19 @@ const WORLD_BY_CODE: Record<string, string> = {
   "20": "fallen-empires",
 };
 
+// coin slug -> its world id, read once from the collection and cached per isolate,
+// so the per-coin card QR (/c/<slug>) can resolve to the right deep-dive page.
+let coinWorld: Record<string, string> | null = null;
+async function coinWorldMap(env: Env, origin: string): Promise<Record<string, string>> {
+  if (coinWorld) return coinWorld;
+  const res = await env.ASSETS.fetch(new URL("/collection.json", origin));
+  const data = (await res.json()) as { worlds?: { id: string; coins?: { id: string }[] }[] };
+  const m: Record<string, string> = {};
+  for (const w of data.worlds ?? []) for (const c of w.coins ?? []) m[c.id] = w.id;
+  coinWorld = m;
+  return m;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -60,6 +73,13 @@ export default {
         WORLD_BY_CODE[code] ??
         (Object.values(WORLD_BY_CODE).includes(raw) ? raw : undefined);
       return Response.redirect(slug ? `${url.origin}/#/${slug}` : `${url.origin}/`, 302);
+    }
+
+    // Short coin links for per-coin cards: /c/<coin-slug> -> /#/<world>/<coin-slug>.
+    if (url.pathname.startsWith("/c/")) {
+      const slug = url.pathname.slice(3).replace(/\/+$/, "");
+      const world = (await coinWorldMap(env, url.origin))[slug];
+      return Response.redirect(world ? `${url.origin}/#/${world}/${slug}` : `${url.origin}/`, 302);
     }
 
     if (url.pathname === "/api/collection.json" || url.pathname === "/api/collection") {
