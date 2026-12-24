@@ -144,19 +144,22 @@ def draw_square(c, x, y, S, coin, num, bleed=0.0):
 def load():
     d = json.load(open(os.path.join(ROOT, "public", "collection.json")))
     ws = sorted(d["worlds"], key=lambda w: w["order"])
-    cards = []; n = 0
+    cards = []
     for w in ws:
-        shape = "round" if len(w["coins"]) <= 12 else "square"
-        for c in sorted(w["coins"], key=lambda c: (c.get("seq") or c.get("order") or 0)):
-            n += 1
-            cards.append({"num": f"NUM-{n:04d}", "shape": shape, "coin": c, "world": w})
+        total = len(w["coins"])
+        shape = "round"   # all-circle: every coin gets a 1.73" round sticker (fits round + square slots)
+        coins = sorted(w["coins"], key=lambda c: (c.get("seq") or c.get("order") or 0))
+        for i, c in enumerate(coins, 1):
+            seq = c.get("seq") or i
+            cards.append({"num": f"{seq} of {total}", "seq": seq, "total": total,
+                          "shape": shape, "coin": c, "world": w})
     return cards
 
 def gen_singles(cards):
     out = os.path.join(HERE, "single"); os.makedirs(out, exist_ok=True)
     for e in cards:
         coin, num, shape = e["coin"], e["num"], e["shape"]
-        fn = os.path.join(out, f"{num[4:]}-{coin['id']}.pdf")
+        fn = os.path.join(out, f"{e['world']['order']+1:02d}-{e['seq']:02d}-{coin['id']}.pdf")
         if shape == "round":
             pg = ROUND_D + 2 * BLEED
             c = canvas.Canvas(fn, pagesize=(pg, pg))
