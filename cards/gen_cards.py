@@ -111,11 +111,15 @@ def draw_round(c, cx, cy, R, coin, num, bleed=0.0):
     c.setFillColor(INK); c.setFont("GeoB", fs)
     for ln in lines:
         c.drawCentredString(cx, top, ln); top -= lh
-    # date only (authority is too long for a 40 mm circle; it's on the scan)
-    dt = clean_date(coin.get("date"))
+    # date only (authority is too long for a 40 mm circle; it's on the scan).
+    # Keep the core range, drop trailing qualifiers, and shrink to fit the width.
+    dt = clean_date(coin.get("date")).split(",")[0].strip()
     if dt:
-        c.setFillColor(INK); c.setFont("Geo", R * 0.1)
-        c.drawCentredString(cx, cy + R * 0.245, dt)
+        ds = R * 0.1
+        while ds > R * 0.068 and c.stringWidth(dt, "Geo", ds) > R * 1.46:
+            ds -= 0.3
+        c.setFillColor(INK); c.setFont("Geo", ds)
+        c.drawCentredString(cx, cy + R * 0.235, dt)
     box = R * 0.72; draw_qr(c, coin["id"], cx - box / 2, cy - R * 0.53, box)
     c.setFillColor(FAINT); c.setFont("Geo", R * 0.095); c.drawCentredString(cx, cy - R * 0.70, num)
 
