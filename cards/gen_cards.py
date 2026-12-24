@@ -144,6 +144,34 @@ def draw_square(c, x, y, S, coin, num, bleed=0.0):
     box = S * 0.38; draw_qr(c, coin["id"], cx - box / 2, y + 0.10 * S, box)
     c.setFillColor(FAINT); c.setFont("Geo", S * 0.062); c.drawCentredString(cx, y + 0.05 * S, num)
 
+def draw_template(c, cx, cy, R, bleed=0.0):
+    """Blank/base card: static frame + wordmark, with faint placeholders marking the
+    variable zones (coin name, date, QR, number). The 'PDF without the variable
+    information' that Smartpress asks for alongside the per-piece files."""
+    if bleed:
+        c.setFillColor(IVORY); c.circle(cx, cy, R + bleed, stroke=0, fill=1)
+    c.setFillColor(IVORY); c.setStrokeColor(GOLD)
+    c.setLineWidth(1.1); c.circle(cx, cy, R, stroke=0, fill=1)
+    c.setLineWidth(0.8); c.circle(cx, cy, R - 2.2, stroke=1, fill=0)
+    c.setFillColor(GOLD); c.setFont("Geo", R * 0.08)
+    c.drawCentredString(cx, cy + R * 0.74, "N U M I S T O R I A")
+    c.setFillColor(FAINT)
+    c.setFont("GeoB", R * 0.13); c.drawCentredString(cx, cy + R * 0.40, "[ Coin name ]")
+    c.setFont("Geo", R * 0.1);  c.drawCentredString(cx, cy + R * 0.235, "[ date ]")
+    box = R * 0.72
+    c.setStrokeColor(FAINT); c.setLineWidth(0.6); c.setDash(2.2, 2.2)
+    c.rect(cx - box / 2, cy - R * 0.53, box, box, stroke=1, fill=0); c.setDash()
+    c.setFont("Geo", R * 0.1); c.drawCentredString(cx, cy - R * 0.53 + box / 2 - R * 0.035, "[ QR ]")
+    c.setFont("Geo", R * 0.095); c.drawCentredString(cx, cy - R * 0.70, "[ N of M ]")
+
+def gen_template():
+    fn = os.path.join(HERE, "TEMPLATE-blank-card.pdf")
+    pg = ROUND_D + 2 * BLEED
+    c = canvas.Canvas(fn, pagesize=(pg, pg))
+    draw_template(c, pg / 2, pg / 2, ROUND_D / 2, bleed=BLEED)
+    c.save()
+    return fn
+
 # ---------- build ----------
 def load():
     d = json.load(open(os.path.join(ROOT, "public", "collection.json")))
@@ -231,6 +259,7 @@ if __name__ == "__main__":
     owned = [e for e in cards if e["coin"].get("status") == "owned"]
     ors = gen_sheets(owned, "round", ROUND_D, True, "owned-round")
     oss = gen_sheets(owned, "square", SQUARE_S, False, "owned-square", margin=8 * mm, gap=2 * mm)
+    gen_template()
     gen_preview(cards)
     print(f"cards: {len(cards)} ({sum(1 for e in cards if e['shape']=='round')} round, "
           f"{sum(1 for e in cards if e['shape']=='square')} square)")
